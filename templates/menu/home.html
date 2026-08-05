@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Slice & Dice | Premium Gourmet Pizza & SQL Sales System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div>
+        <span class="category-tag"><i class="fa-solid fa-fire"></i> Freshly Baked Everyday</span>
+        <h1 class="hero-title">Experience the Art of <span>Artisanal Pizza</span></h1>
+        <p class="hero-subtitle">Hand-tossed dough, imported Italian mozzarella, and secret family recipes cooked to perfection in wood-fired ovens.</p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'menu' %}" class="btn btn-primary"><i class="fa-solid fa-pizza-slice"></i> Explore Full Menu</a>
+            <a href="{% url 'analytics' %}" class="btn btn-secondary"><i class="fa-solid fa-chart-pie"></i> View SQL Sales Dashboard</a>
+        </div>
+    </div>
+    <div>
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=80" alt="Gourmet Pizza" class="hero-banner-img">
+    </div>
+</section>
+
+<!-- Featured Pizza Categories -->
+<section style="margin-top: 3rem;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="font-size: 2rem;">Popular Pizza Categories</h2>
+        <p style="color: var(--text-muted);">Crafted with passion using only the finest ingredients</p>
+    </div>
+
+    <div class="grid-3">
+        {% for category in categories %}
+            <div class="pizza-card" style="text-align: center; padding: 2rem 1.5rem;">
+                <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">
+                    {% if category == 'Classic' %}<i class="fa-solid fa-star"></i>
+                    {% elif category == 'Supreme' %}<i class="fa-solid fa-crown"></i>
+                    {% elif category == 'Veggie' %}<i class="fa-solid fa-leaf"></i>
+                    {% else %}<i class="fa-solid fa-drumstick-bite"></i>{% endif %}
+                </div>
+                <h3 style="margin-bottom: 0.5rem;">{{ category }} Pizzas</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Delicious {{ category|lower }} recipes loaded with mouthwatering flavors.</p>
+                <a href="{% url 'menu' %}?category={{ category }}" class="btn btn-secondary" style="margin: 0 auto;">Browse {{ category }}</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured Pizzas Catalog -->
+<section style="margin-top: 5rem; margin-bottom: 3rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+            <h2>Chef's Special Pizzas</h2>
+            <p style="color: var(--text-muted);">Top customer favorites from our oven</p>
+        </div>
+        <a href="{% url 'menu' %}" class="btn btn-secondary">View All <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="grid-3">
+        {% for pt in featured_pizzas %}
+            <div class="pizza-card">
+                <img src="{{ pt.image_url }}" alt="{{ pt.pizza_name }}" class="pizza-card-img">
+                <div class="pizza-card-body">
+                    <span class="category-tag">{{ pt.pizza_category }}</span>
+                    <h3 class="pizza-card-title">{{ pt.pizza_name }}</h3>
+                    <p class="pizza-card-desc">{{ pt.description|truncatewords:15 }}</p>
+                    <div class="pizza-card-footer">
+                        <span class="pizza-price">From $12.50</span>
+                        <a href="{% url 'pizza_detail' pt.pizza_type_id %}" class="btn btn-primary">
+                            <i class="fa-solid fa-eye"></i> Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

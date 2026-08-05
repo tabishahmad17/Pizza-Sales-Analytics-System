@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Pizza Menu | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Explore Our Gourmet Menu</h1>
+    <p style="color: var(--text-muted);">Choose your favorite category or search for authentic hand-crafted pizzas.</p>
+</div>
+
+<!-- Category Filters & Search Bar -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.5rem; background: var(--bg-card); padding: 1.25rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        {% for cat in categories %}
+            <a href="{% url 'menu' %}?category={{ cat }}" class="btn {% if selected_category == cat %}btn-primary{% else %}btn-secondary{% endif %}" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <form method="GET" action="{% url 'menu' %}" style="display: flex; gap: 0.5rem;">
+        {% if selected_category != 'All' %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search pizzas..." style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: #fff; padding: 0.6rem 1rem; border-radius: 8px; width: 220px;">
+        <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1rem;"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+</div>
+
+<!-- Pizza Grid -->
+<div class="grid-3">
+    {% for pt in pizza_types %}
+        <div class="pizza-card">
+            <img src="{{ pt.image_url }}" alt="{{ pt.pizza_name }}" class="pizza-card-img">
+            <div class="pizza-card-body">
+                <span class="category-tag">{{ pt.pizza_category }}</span>
+                <h3 class="pizza-card-title">{{ pt.pizza_name }}</h3>
+                <p class="pizza-card-desc">{{ pt.description }}</p>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; font-style: italic;">
+                    <i class="fa-solid fa-wheat-awn"></i> {{ pt.ingredients|truncatewords:8 }}
+                </div>
+                <div class="pizza-card-footer">
+                    <span class="pizza-price">From ${% for p in pt.pizzas.all %}{% if forloop.first %}{{ p.price }}{% endif %}{% endfor %}</span>
+                    <a href="{% url 'pizza_detail' pt.pizza_type_id %}" class="btn btn-primary">
+                        Select Size & Order <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; background: var(--bg-card); border-radius: var(--radius-lg);">
+            <i class="fa-solid fa-pizza-slice" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+            <h3>No pizzas found in this category</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Try selecting a different category or clearing search filter.</p>
+            <a href="{% url 'menu' %}" class="btn btn-primary" style="margin-top: 1.5rem;">Reset Filter</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

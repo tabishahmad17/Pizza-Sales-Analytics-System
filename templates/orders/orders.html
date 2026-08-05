@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders | Slice & Dice{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 2.2rem; margin-bottom: 1.5rem;"><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> My Orders History</h1>
+
+<div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Total Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td><strong>#{{ order.order_id }}</strong></td>
+                        <td>{{ order.order_date }}</td>
+                        <td>{{ order.order_time|time:"H:i:s" }}</td>
+                        <td><span class="status-pill status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                        <td><strong style="color: var(--accent);">${{ order.total_amount }}</strong></td>
+                        <td>
+                            <a href="{% url 'order_confirmation' order.order_id %}" class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.85rem;">
+                                View Receipt
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                            No orders found under your account. <a href="{% url 'menu' %}" style="color: var(--accent);">Order your first pizza now!</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

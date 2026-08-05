@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ pizza_type.pizza_name }} | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; margin-top: 2rem;">
+    <div>
+        <img src="{{ pizza_type.image_url }}" alt="{{ pizza_type.pizza_name }}" style="width: 100%; height: 440px; object-fit: cover; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+        
+        <!-- Customer Reviews Panel -->
+        <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); margin-top: 2rem;">
+            <h3 style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="fa-solid fa-star" style="color: var(--accent);"></i> Customer Reviews</span>
+                <span style="font-size: 0.9rem; color: var(--accent);"><i class="fa-solid fa-star"></i> {{ pizza_type.average_rating }} / 5.0</span>
+            </h3>
+
+            <!-- Review Submission Form -->
+            {% if user.is_authenticated %}
+                <form method="POST" action="{% url 'pizza_detail' pizza_type.pizza_type_id %}" style="margin-bottom: 1.5rem; background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px;">
+                    {% csrf_token %}
+                    <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 0.5rem;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">Your Rating:</label>
+                        <select name="rating" style="background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px;">
+                            <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+                            <option value="3">⭐⭐⭐ (3 Stars)</option>
+                            <option value="2">⭐⭐ (2 Stars)</option>
+                            <option value="1">⭐ (1 Star)</option>
+                        </select>
+                    </div>
+                    <textarea name="review" placeholder="Write your review here..." rows="2" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.5rem; border-radius: 6px; margin-bottom: 0.5rem;"></textarea>
+                    <button type="submit" class="btn btn-secondary" style="font-size: 0.85rem; padding: 4px 12px;">Submit Review</button>
+                </form>
+            {% else %}
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                    <a href="{% url 'login' %}" style="color: var(--accent);">Log in</a> to write a review.
+                </p>
+            {% endif %}
+
+            <!-- Review List -->
+            <div>
+                {% for r in reviews %}
+                    <div style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                            <strong>{{ r.user.username }}</strong>
+                            <span style="color: var(--accent);">
+                                {% if r.rating == 5 %}⭐⭐⭐⭐⭐{% elif r.rating == 4 %}⭐⭐⭐⭐{% elif r.rating == 3 %}⭐⭐⭐{% else %}⭐⭐{% endif %}
+                            </span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">{{ r.review }}</p>
+                    </div>
+                {% empty %}
+                    <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 1rem 0;">No customer reviews yet. Be the first to review!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div style="background: var(--bg-card); padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+        <span class="category-tag">{{ pizza_type.pizza_category }}</span>
+        <h1 style="font-size: 2.4rem; margin: 0.5rem 0 1rem 0;">{{ pizza_type.pizza_name }}</h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.5rem;">{{ pizza_type.description }}</p>
+
+        <div style="background: rgba(0,0,0,0.3); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+            <h4 style="color: var(--accent); margin-bottom: 0.5rem;"><i class="fa-solid fa-leaf"></i> Ingredients & Recipe:</h4>
+            <p style="color: #e5e7eb; font-size: 0.95rem;">{{ pizza_type.ingredients }}</p>
+        </div>
+
+        <form method="POST" action="{% url 'add_to_cart' %}">
+            {% csrf_token %}
+            
+            <!-- 1. Choose Size -->
+            <h4 style="margin-bottom: 0.75rem;"><i class="fa-solid fa-ruler-combined"></i> 1. Choose Size:</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;">
+                {% for pizza in pizzas %}
+                    <label style="cursor: pointer;">
+                        <input type="radio" name="pizza_id" value="{{ pizza.pizza_id }}" {% if forloop.first %}checked{% endif %} style="display: none;" class="size-radio">
+                        <div class="size-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); border-radius: var(--radius-md); padding: 0.8rem; text-align: center; transition: var(--transition);">
+                            <div style="font-weight: 800; font-size: 1.2rem;">{{ pizza.size }}</div>
+                            <div style="font-size: 0.85rem; color: var(--accent); margin-top: 4px;">${{ pizza.price }}</div>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <!-- 2. Choose Crust Type -->
+            <h4 style="margin-bottom: 0.75rem;"><i class="fa-solid fa-bread-slice"></i> 2. Choose Crust:</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem;">
+                <label style="cursor: pointer;">
+                    <input type="radio" name="crust_type" value="Hand Tossed" checked style="display: none;" class="crust-radio">
+                    <div class="crust-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                        <strong style="display: block; font-size: 0.95rem;">Hand Tossed</strong>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Traditional Crust</span>
+                    </div>
+                </label>
+
+                <label style="cursor: pointer;">
+                    <input type="radio" name="crust_type" value="Pan Crust" style="display: none;" class="crust-radio">
+                    <div class="crust-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                        <strong style="display: block; font-size: 0.95rem;">Pan Crust</strong>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Thick & Golden</span>
+                    </div>
+                </label>
+
+                <label style="cursor: pointer;">
+                    <input type="radio" name="crust_type" value="Thin & Crispy" style="display: none;" class="crust-radio">
+                    <div class="crust-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                        <strong style="display: block; font-size: 0.95rem;">Thin & Crispy</strong>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Light & Crunchy</span>
+                    </div>
+                </label>
+
+                <label style="cursor: pointer;">
+                    <input type="radio" name="crust_type" value="Cheese Burst" style="display: none;" class="crust-radio">
+                    <div class="crust-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); border-radius: var(--radius-md); padding: 0.75rem; text-align: center;">
+                        <strong style="display: block; font-size: 0.95rem; color: var(--accent);">Cheese Burst</strong>
+                        <span style="font-size: 0.75rem; color: var(--accent);">+$2.50 Extra Cheese</span>
+                    </div>
+                </label>
+            </div>
+
+            <!-- 3. Special Instructions -->
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;"><i class="fa-solid fa-pen-to-square"></i> Special Instructions (Optional)</label>
+                <input type="text" name="special_instructions" placeholder="e.g. Extra Crispy, No Jalapenos..." style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.75rem; border-radius: 8px;">
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <div>
+                    <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Quantity</label>
+                    <input type="number" name="quantity" value="1" min="1" max="10" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.75rem; border-radius: 8px; width: 80px; text-align: center; font-weight: 700;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 1rem; font-size: 1.1rem; justify-content: center;">
+                    <i class="fa-solid fa-cart-plus"></i> Add To Cart
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.size-radio:checked + .size-box, .crust-radio:checked + .crust-box {
+    border-color: var(--primary) !important;
+    background: rgba(255, 71, 87, 0.15) !important;
+    box-shadow: 0 0 15px rgba(255, 71, 87, 0.3);
+}
+</style>
+{% endblock %}

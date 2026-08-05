@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto; background: var(--bg-card); padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <i class="fa-solid fa-user-plus" style="font-size: 3rem; color: var(--accent); margin-bottom: 1rem;"></i>
+        <h2 style="font-size: 1.8rem;">Create Your Account</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Join Slice & Dice for express ordering & exclusive offers</p>
+    </div>
+
+    <form method="POST" action="{% url 'register' %}">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Username *</label>
+                {{ form.username }}
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Email Address *</label>
+                {{ form.email }}
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">First Name</label>
+                {{ form.first_name }}
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Last Name</label>
+                {{ form.last_name }}
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Password *</label>
+                {{ form.password }}
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Confirm Password *</label>
+                {{ form.confirm_password }}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Phone Number</label>
+            {{ form.phone }}
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Delivery Address</label>
+            {{ form.address }}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; font-size: 1.05rem; justify-content: center;">
+            <i class="fa-solid fa-user-check"></i> Register Account
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem; font-size: 0.9rem; color: var(--text-muted);">
+        Already registered? <a href="{% url 'login' %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign In Here</a>
+    </div>
+</div>
+{% endblock %}

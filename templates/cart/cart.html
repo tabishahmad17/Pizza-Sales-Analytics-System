@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Shopping Cart | Slice & Dice{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 2.2rem; margin-bottom: 1.5rem;"><i class="fa-solid fa-cart-shopping" style="color: var(--primary);"></i> Your Pizza Order</h1>
+
+{% if cart.items.all %}
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+    <!-- Items Table -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Item & Customization</th>
+                    <th>Size / Crust</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                    <th>Remove</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart.items.all %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <img src="{{ item.pizza.pizza_type.image_url }}" alt="{{ item.pizza.pizza_type.pizza_name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                <div>
+                                    <strong style="font-size: 1.05rem;">{{ item.pizza.pizza_type.pizza_name }}</strong>
+                                    {% if item.special_instructions %}
+                                        <div style="font-size: 0.8rem; color: var(--accent); margin-top: 2px;">
+                                            <i class="fa-solid fa-note-sticky"></i> {{ item.special_instructions }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-pill status-delivery">{{ item.pizza.size }}</span>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">{{ item.crust_type }}</div>
+                        </td>
+                        <td>${{ item.pizza.price }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <form method="POST" action="{% url 'update_cart_item' item.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" class="btn btn-secondary" style="padding: 2px 8px;">-</button>
+                                </form>
+                                <span style="font-weight: 700;">{{ item.quantity }}</span>
+                                <form method="POST" action="{% url 'update_cart_item' item.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit" class="btn btn-secondary" style="padding: 2px 8px;">+</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td><strong style="color: var(--accent);">${{ item.subtotal }}</strong></td>
+                        <td>
+                            <form method="POST" action="{% url 'update_cart_item' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove">
+                                <button type="submit" class="btn" style="background: rgba(255, 71, 87, 0.15); color: var(--primary); padding: 6px 12px;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Summary & Coupon Box -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Coupon Code Form -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+            <h4 style="margin-bottom: 0.75rem; font-size: 1rem;"><i class="fa-solid fa-ticket" style="color: var(--accent);"></i> Apply Promo Coupon</h4>
+            <form method="POST" action="{% url 'apply_coupon' %}" style="display: flex; gap: 0.5rem;">
+                {% csrf_token %}
+                <input type="text" name="coupon_code" placeholder="e.g. PIZZA20" value="{{ cart.discount_code|default:'' }}" style="flex: 1; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.6rem; border-radius: 8px; font-weight: 700; text-transform: uppercase;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.6rem 1rem;">Apply</button>
+            </form>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
+                💡 Try code <strong>PIZZA20</strong> for 20% off or <strong>WELCOME10</strong>
+            </div>
+        </div>
+
+        <!-- Summary Box -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+            <h3 style="margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">Order Summary</h3>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--text-muted);">
+                <span>Subtotal</span>
+                <span style="color: #fff; font-weight: 600;">${{ cart.raw_total }}</span>
+            </div>
+
+            {% if cart.discount_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--success);">
+                    <span>Discount ({{ cart.discount_code }})</span>
+                    <span style="font-weight: 600;">-${{ cart.discount_amount }}</span>
+                </div>
+            {% endif %}
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; color: var(--text-muted);">
+                <span>Delivery Fee</span>
+                <span style="color: #fff; font-weight: 600;">${{ delivery_fee }}</span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 1.2rem; font-weight: 800;">
+                <span>Grand Total</span>
+                <span style="color: var(--accent);">${{ grand_total }}</span>
+            </div>
+
+            <a href="{% url 'checkout' %}" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem; margin-top: 1.5rem; font-size: 1.05rem;">
+                Proceed To Checkout <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div style="text-align: center; padding: 4rem 1rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+    <i class="fa-solid fa-basket-shopping" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+    <h2>Your cart is currently empty</h2>
+    <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem 0;">Browse our delicious menu and add pizzas to your cart.</p>
+    <a href="{% url 'menu' %}" class="btn btn-primary"><i class="fa-solid fa-utensils"></i> Explore Menu</a>
+</div>
+{% endif %}
+{% endblock %}

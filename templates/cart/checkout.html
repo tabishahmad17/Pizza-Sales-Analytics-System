@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | Slice & Dice{% endblock %}
+
+{% block content %}
+<h1 style="font-size: 2.2rem; margin-bottom: 1.5rem;"><i class="fa-solid fa-credit-card" style="color: var(--accent);"></i> Order Checkout</h1>
+
+<!-- Stepper Progress Bar -->
+<div style="display: flex; justify-content: space-between; margin-bottom: 2.5rem; background: var(--bg-card); padding: 1.25rem 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--success); font-weight: 700;">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: rgba(46, 213, 115, 0.2); display: flex; align-items: center; justify-content: center;">1</span>
+        <span>Cart Items</span>
+    </div>
+    <div style="height: 2px; background: var(--success); flex: 1; margin: 0 1.5rem; align-self: center;"></div>
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--accent); font-weight: 700;">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 165, 2, 0.2); display: flex; align-items: center; justify-content: center;">2</span>
+        <span>Delivery Details</span>
+    </div>
+    <div style="height: 2px; background: var(--accent); flex: 1; margin: 0 1.5rem; align-self: center;"></div>
+    <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--accent); font-weight: 700;">
+        <span style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 165, 2, 0.2); display: flex; align-items: center; justify-content: center;">3</span>
+        <span>Payment & Submit</span>
+    </div>
+</div>
+
+<form method="POST" action="{% url 'checkout' %}">
+    {% csrf_token %}
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+        <!-- Shipping & Payment Details -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Customer Info Box -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem;">
+                <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                    <i class="fa-solid fa-truck-ram"></i> Delivery & Contact Details
+                </h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Full Name *</label>
+                        <input type="text" name="customer_name" required value="{{ user.get_full_name|default:user.username }}" class="form-control" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem 1rem; border-radius: 8px;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Email Address *</label>
+                        <input type="email" name="customer_email" required value="{{ user.email }}" class="form-control" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem 1rem; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Phone Number *</label>
+                    <input type="text" name="customer_phone" required value="{{ user.profile.phone }}" class="form-control" placeholder="+1 555-0199" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem 1rem; border-radius: 8px;">
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.4rem; color: var(--text-muted); font-size: 0.85rem;">Delivery Street Address *</label>
+                    <textarea name="delivery_address" required rows="3" class="form-control" placeholder="123 Gourmet Ave, Apt 4B, City..." style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem 1rem; border-radius: 8px;">{{ user.profile.address }}</textarea>
+                </div>
+            </div>
+
+            <!-- Payment Method Box -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2rem;">
+                <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                    <i class="fa-solid fa-credit-card"></i> Payment Method
+                </h3>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                    <label style="cursor: pointer;">
+                        <input type="radio" name="payment_method" value="Credit Card" checked style="display: none;" class="pm-radio">
+                        <div class="pm-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <i class="fa-solid fa-credit-card" style="font-size: 1.8rem; color: var(--info); margin-bottom: 0.5rem; display: block;"></i>
+                            <strong>Credit / Debit</strong>
+                        </div>
+                    </label>
+
+                    <label style="cursor: pointer;">
+                        <input type="radio" name="payment_method" value="PayPal" style="display: none;" class="pm-radio">
+                        <div class="pm-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <i class="fa-brands fa-paypal" style="font-size: 1.8rem; color: #0070ba; margin-bottom: 0.5rem; display: block;"></i>
+                            <strong>PayPal</strong>
+                        </div>
+                    </label>
+
+                    <label style="cursor: pointer;">
+                        <input type="radio" name="payment_method" value="Cash on Delivery" style="display: none;" class="pm-radio">
+                        <div class="pm-box" style="background: rgba(255,255,255,0.05); border: 2px solid var(--border-color); padding: 1rem; border-radius: 12px; text-align: center;">
+                            <i class="fa-solid fa-hand-holding-dollar" style="font-size: 1.8rem; color: var(--success); margin-bottom: 0.5rem; display: block;"></i>
+                            <strong>Cash on Delivery</strong>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary & Submit -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.75rem;">
+            <h3 style="margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">Your Order Items</h3>
+
+            <div style="margin-bottom: 1.5rem;">
+                {% for item in cart.items.all %}
+                    <div style="font-size: 0.9rem; margin-bottom: 0.75rem; border-bottom: 1px dashed rgba(255,255,255,0.08); padding-bottom: 6px;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span><strong>{{ item.quantity }}x</strong> {{ item.pizza.pizza_type.pizza_name }} ({{ item.pizza.size }})</span>
+                            <span style="font-weight: 600; color: var(--accent);">${{ item.subtotal }}</span>
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Crust: {{ item.crust_type }}</div>
+                        {% if item.special_instructions %}
+                            <div style="font-size: 0.75rem; color: var(--accent);">Note: {{ item.special_instructions }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                <span>Subtotal</span>
+                <span>${{ cart.raw_total }}</span>
+            </div>
+
+            {% if cart.discount_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--success);">
+                    <span>Discount Code ({{ cart.discount_code }})</span>
+                    <span>-${{ cart.discount_amount }}</span>
+                </div>
+            {% endif %}
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                <span>Delivery Fee</span>
+                <span>${{ delivery_fee }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 1.2rem; font-weight: 800;">
+                <span>Total Amount</span>
+                <span style="color: var(--accent);">${{ grand_total }}</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem; margin-top: 1.5rem; font-size: 1.1rem;">
+                <i class="fa-solid fa-check-circle"></i> Place Pizza Order
+            </button>
+        </div>
+    </div>
+</form>
+
+<style>
+.pm-radio:checked + .pm-box {
+    border-color: var(--accent) !important;
+    background: rgba(255, 165, 2, 0.15) !important;
+}
+</style>
+{% endblock %}

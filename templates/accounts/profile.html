@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile & Security | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-top: 2rem;">
+    <!-- Profile & Loyalty Card -->
+    <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); text-align: center;">
+        <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #fff; margin: 0 auto 1.25rem auto;">
+            {{ user.username|first|upper }}
+        </div>
+        <h2 style="font-size: 1.5rem; margin-bottom: 0.25rem;">{{ user.get_full_name|default:user.username }}</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">{{ user.email }}</p>
+
+        <!-- Loyalty Reward Points Badge -->
+        <div style="background: rgba(255, 165, 2, 0.15); border: 1px solid var(--accent); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+            <div style="font-size: 0.8rem; color: var(--accent); text-transform: uppercase; font-weight: 700;">⭐ Customer Loyalty Rewards</div>
+            <div style="font-size: 1.8rem; font-weight: 800; color: #fff; margin: 2px 0;">{{ profile.loyalty_points }} Points</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Earn 10 points per pizza ordered</div>
+        </div>
+
+        <form method="POST" action="{% url 'profile' %}" style="text-align: left;">
+            {% csrf_token %}
+            <div style="margin-bottom: 1rem;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Phone Number</label>
+                {{ form.phone }}
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Preferred Crust Variety</label>
+                {{ form.preferred_crust }}
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Default Delivery Address</label>
+                {{ form.address }}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Update Profile
+            </button>
+        </form>
+    </div>
+
+    <!-- Password Change & Recent Orders -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        <!-- Password Change Card -->
+        <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+            <h3 style="margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+                <i class="fa-solid fa-key" style="color: var(--accent);"></i> Account Password & Security
+            </h3>
+
+            <form method="POST" action="{% url 'change_password' %}">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Old Password</label>
+                        <input type="password" name="old_password" required style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.7rem; border-radius: 8px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">New Password</label>
+                        <input type="password" name="new_password1" required style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.7rem; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <label style="font-size: 0.85rem; color: var(--text-muted); display: block; margin-bottom: 4px;">Confirm New Password</label>
+                    <input type="password" name="new_password2" required style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.7rem; border-radius: 8px;">
+                </div>
+
+                <button type="submit" class="btn btn-secondary" style="padding: 0.6rem 1.2rem;">
+                    <i class="fa-solid fa-shield-halved"></i> Update Password
+                </button>
+            </form>
+        </div>
+
+        <!-- Recent Orders History -->
+        <div style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Order History</h3>
+                <a href="{% url 'orders_list' %}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">View All</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td><strong>#{{ order.order_id }}</strong></td>
+                                <td>{{ order.order_date }} {{ order.order_time|time:"H:i" }}</td>
+                                <td><span class="status-pill status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                                <td>${{ order.total_amount }}</td>
+                                <td><a href="{% url 'order_confirmation' order.order_id %}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;">Tracker</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No previous orders found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.order_id }} Live Tracker | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 2rem auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1.5rem; margin-bottom: 2rem;">
+        <div>
+            <h1 style="font-size: 2rem; margin-bottom: 0.25rem;">Order #{{ order.order_id }} Status</h1>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Placed on {{ order.order_date }} at {{ order.order_time|time:"H:i:s" }}</p>
+        </div>
+
+        {% if order.status == 'Pending' %}
+            <form method="POST" action="{% url 'cancel_order' order.order_id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: rgba(255, 71, 87, 0.15); color: var(--primary); font-weight: 700;">
+                    <i class="fa-solid fa-xmark"></i> Cancel Order
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <!-- Live Order Status Tracker Stepper -->
+    {% if order.status != 'Cancelled' %}
+    <div style="margin-bottom: 2.5rem; background: rgba(0,0,0,0.3); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: space-between; position: relative;">
+            <!-- Step 1: Order Placed -->
+            <div style="text-align: center; z-index: 2; flex: 1;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 0.5rem auto; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; {% if current_step >= 1 %}background: var(--success); color: #000; box-shadow: 0 0 15px rgba(46,213,115,0.5);{% else %}background: rgba(255,255,255,0.1); color: var(--text-muted);{% endif %}">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <strong style="font-size: 0.85rem; display: block; {% if current_step >= 1 %}color: var(--success);{% else %}color: var(--text-muted);{% endif %}">Order Placed</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Received</span>
+            </div>
+
+            <!-- Step 2: Preparing -->
+            <div style="text-align: center; z-index: 2; flex: 1;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 0.5rem auto; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; {% if current_step >= 2 %}background: var(--accent); color: #000; box-shadow: 0 0 15px rgba(255,165,2,0.5);{% else %}background: rgba(255,255,255,0.1); color: var(--text-muted);{% endif %}">
+                    <i class="fa-solid fa-fire-burner"></i>
+                </div>
+                <strong style="font-size: 0.85rem; display: block; {% if current_step >= 2 %}color: var(--accent);{% else %}color: var(--text-muted);{% endif %}">In Oven</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Baking Fresh</span>
+            </div>
+
+            <!-- Step 3: Out for Delivery -->
+            <div style="text-align: center; z-index: 2; flex: 1;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 0.5rem auto; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; {% if current_step >= 3 %}background: var(--info); color: #fff; box-shadow: 0 0 15px rgba(30,144,255,0.5);{% else %}background: rgba(255,255,255,0.1); color: var(--text-muted);{% endif %}">
+                    <i class="fa-solid fa-motorcycle"></i>
+                </div>
+                <strong style="font-size: 0.85rem; display: block; {% if current_step >= 3 %}color: var(--info);{% else %}color: var(--text-muted);{% endif %}">Out for Delivery</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">On the Way</span>
+            </div>
+
+            <!-- Step 4: Delivered -->
+            <div style="text-align: center; z-index: 2; flex: 1;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 0.5rem auto; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; {% if current_step >= 4 %}background: var(--success); color: #000; box-shadow: 0 0 15px rgba(46,213,115,0.5);{% else %}background: rgba(255,255,255,0.1); color: var(--text-muted);{% endif %}">
+                    <i class="fa-solid fa-house-chimney-check"></i>
+                </div>
+                <strong style="font-size: 0.85rem; display: block; {% if current_step >= 4 %}color: var(--success);{% else %}color: var(--text-muted);{% endif %}">Delivered</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Enjoy Your Pizza!</span>
+            </div>
+        </div>
+
+        <!-- Estimated Delivery Banner -->
+        <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Estimated Delivery Time</span>
+            <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent); margin-top: 2px;">
+                <i class="fa-solid fa-stopwatch"></i> ~{{ order.estimated_delivery_minutes }} Minutes
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div style="background: rgba(255, 71, 87, 0.15); border: 1px solid var(--primary); padding: 1.5rem; border-radius: var(--radius-md); text-align: center; margin-bottom: 2rem; color: var(--primary);">
+        <i class="fa-solid fa-circle-xmark" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+        <h3>This Order Has Been Cancelled</h3>
+    </div>
+    {% endif %}
+
+    <!-- Customer & Delivery Info -->
+    <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--text-muted);">Delivery Information:</h3>
+        <p style="margin-bottom: 0.25rem;"><strong>Recipient Name:</strong> {{ order.customer_name }}</p>
+        <p style="margin-bottom: 0.25rem;"><strong>Email:</strong> {{ order.customer_email }}</p>
+        <p style="margin-bottom: 0.25rem;"><strong>Phone:</strong> {{ order.customer_phone }}</p>
+        <p style="margin-bottom: 0.25rem;"><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+    </div>
+
+    <!-- Itemized Invoice -->
+    <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--text-muted);">Items Ordered:</h3>
+    <table class="custom-table" style="margin-bottom: 2rem;">
+        <thead>
+            <tr>
+                <th>Pizza</th>
+                <th>Size & Crust</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.details.all %}
+                <tr>
+                    <td>
+                        <strong>{{ item.pizza.pizza_type.pizza_name }}</strong>
+                        {% if item.special_instructions %}
+                            <div style="font-size: 0.75rem; color: var(--accent);">Note: {{ item.special_instructions }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-pill status-delivery">{{ item.pizza.size }}</span>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">{{ item.crust_type }}</div>
+                    </td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ item.item_total }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 800; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+        <span>Total Amount:</span>
+        <span style="color: var(--accent);">${{ order.total_amount }}</span>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <a href="{% url 'menu' %}" class="btn btn-secondary" style="flex: 1; justify-content: center;">
+            <i class="fa-solid fa-pizza-slice"></i> Order More
+        </a>
+        <a href="{% url 'orders_list' %}" class="btn btn-primary" style="flex: 1; justify-content: center;">
+            <i class="fa-solid fa-receipt"></i> View All Orders
+        </a>
+    </div>
+</div>
+{% endblock %}

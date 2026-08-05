@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}User Login | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto; background: var(--bg-card); padding: 2.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <i class="fa-solid fa-circle-user" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+        <h2 style="font-size: 1.8rem;">Welcome Back</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Sign in to manage your orders & account profile</p>
+    </div>
+
+    <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div style="margin-bottom: 1.25rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Username</label>
+            <input type="text" name="username" required class="form-control" placeholder="Enter your username" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem 1rem; border-radius: 8px;">
+        </div>
+
+        <div style="margin-bottom: 1.75rem;">
+            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem;">Password</label>
+            <input type="password" name="password" required class="form-control" placeholder="Enter your password" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); color: #fff; padding: 0.8rem 1rem; border-radius: 8px;">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; font-size: 1.05rem; justify-content: center;">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.25rem; font-size: 0.9rem; color: var(--text-muted);">
+        Don't have an account? <a href="{% url 'register' %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Register Now</a>
+    </div>
+</div>
+{% endblock %}

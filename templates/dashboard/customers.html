@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Analytics | Slice & Dice{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.25rem;">
+            <i class="fa-solid fa-users" style="color: var(--primary);"></i> Customer Analytics
+        </h1>
+        <p style="color: var(--text-muted);">Customer order history & contact database</p>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); margin-bottom: 2rem; padding-bottom: 0.5rem;">
+    <a href="{% url 'dashboard_overview' %}" style="color: var(--text-muted); font-weight: 500; text-decoration: none; padding-bottom: 0.5rem;">Overview</a>
+    <a href="{% url 'analytics' %}" style="color: var(--text-muted); font-weight: 500; text-decoration: none; padding-bottom: 0.5rem;">SQL Analytics</a>
+    <a href="{% url 'reports' %}" style="color: var(--text-muted); font-weight: 500; text-decoration: none; padding-bottom: 0.5rem;">Reports</a>
+    <a href="{% url 'customers' %}" style="color: var(--accent); font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; text-decoration: none;">Customers</a>
+</div>
+
+<div class="chart-card">
+    <div class="table-responsive">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Delivery Address</th>
+                    <th>Order Date</th>
+                    <th>Amount Paid</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in customers %}
+                    <tr>
+                        <td><strong>#{{ order.order_id }}</strong></td>
+                        <td>{{ order.customer_name }}</td>
+                        <td>{{ order.customer_email }}</td>
+                        <td>{{ order.customer_phone }}</td>
+                        <td><span style="font-size: 0.85rem; color: var(--text-muted);">{{ order.delivery_address|truncatechars:30 }}</span></td>
+                        <td>{{ order.order_date }}</td>
+                        <td><strong style="color: var(--accent);">${{ order.total_amount }}</strong></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No customer records recorded yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

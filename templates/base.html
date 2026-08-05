@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Slice & Dice | Gourmet Pizza Restaurant & Analytics{% endblock %}</title>
+    <!-- FontAwesome 6 icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for SQL Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="brand-logo">
+            <i class="fa-solid fa-pizza-slice"></i>
+            <span>Slice & Dice</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="{% url 'home' %}"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a href="{% url 'menu' %}"><i class="fa-solid fa-utensils"></i> Menu</a></li>
+            
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'orders_list' %}"><i class="fa-solid fa-receipt"></i> My Orders</a></li>
+                <li><a href="{% url 'profile' %}"><i class="fa-solid fa-user"></i> {{ user.username }}</a></li>
+                {% if user.is_staff or user.is_superuser %}
+                    <li><a href="{% url 'dashboard_overview' %}" style="color: var(--accent);"><i class="fa-solid fa-chart-line"></i> Admin Dashboard</a></li>
+                {% endif %}
+                <li><a href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+            {% else %}
+                <li><a href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                <li><a href="{% url 'register' %}" class="btn-accent"><i class="fa-solid fa-user-plus"></i> Register</a></li>
+            {% endif %}
+
+            <li>
+                <a href="{% url 'cart_detail' %}" class="btn-accent" style="background: var(--bg-card); border: 1px solid var(--border-color);">
+                    <i class="fa-solid fa-cart-shopping" style="color: var(--accent);"></i> Cart
+                    <span class="cart-badge">{{ cart_count }}</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Messages -->
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div style="margin-bottom: 1rem;">
+            <a href="{% url 'home' %}" style="font-weight: 700; font-size: 1.2rem; color: #fff;">
+                <i class="fa-solid fa-pizza-slice" style="color: var(--primary);"></i> Slice & Dice Pizza Restaurant
+            </a>
+        </div>
+        <p style="margin-bottom: 0.5rem;">Authentic Gourmet Pizza • Real-Time SQL Sales Analytics</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">
+            Pizza Sales System & Analytics • Designed & Developed by <strong>Tabish Ahmad</strong>
+        </p>
+    </footer>
+
+</body>
+</html>

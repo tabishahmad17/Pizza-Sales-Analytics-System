@@ -1,0 +1,513 @@
+{% extends 'base.html' %}
+
+{% block title %}Pizza Sales Report | PowerBI Dashboard{% endblock %}
+
+{% block content %}
+<style>
+/* PowerBI Dashboard Theme Specs - Pixel Perfect Match */
+.powerbi-container {
+    background: #f4f6fb;
+    color: #1f2937;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header Banner */
+.pbi-header {
+    background: linear-gradient(135deg, #30175b, #482880);
+    color: #ffffff;
+    padding: 0.85rem 1.5rem;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.pbi-title-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pbi-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    margin: 0;
+}
+
+.pbi-subtitle {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+}
+
+.pbi-filters-box {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.pbi-filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.pbi-filter-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 3px;
+}
+
+.pbi-select, .pbi-date-input {
+    background: #1e0b3c;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #ffffff;
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+/* Top 5 KPI Cards Row */
+.pbi-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.pbi-kpi-card {
+    background: #ffffff;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    padding: 1rem 0.5rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    position: relative;
+    overflow: hidden;
+}
+
+.pbi-kpi-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; width: 80%; height: 4px;
+    background: #0d2b7d;
+    border-radius: 3px;
+}
+
+.pbi-kpi-val {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #0d2b7d;
+    font-family: 'Outfit', 'Segoe UI', sans-serif;
+    line-height: 1.1;
+}
+
+.pbi-kpi-lbl {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #5c6b89;
+    margin-top: 0.35rem;
+}
+
+/* Main Content Grid (Sidebar + Charts) */
+.pbi-content-grid {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 1rem;
+}
+
+/* Left Insights Sidebar */
+.pbi-sidebar {
+    background: #d8e8f8;
+    border: 1px solid #b8d4f2;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.pbi-sidebar-banner {
+    background: #0d2b7d;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 0.45rem;
+    letter-spacing: 0.5px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.pbi-insight-item {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: #1f2937;
+}
+
+.pbi-insight-title {
+    font-weight: 800;
+    color: #8b3d0c;
+    text-decoration: underline;
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.82rem;
+}
+
+/* Main Charts Grid */
+.pbi-charts-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pbi-charts-row-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.pbi-charts-row-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+}
+
+.pbi-chart-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+.pbi-chart-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #4a2810;
+    margin-bottom: 0.5rem;
+}
+</style>
+
+<div class="powerbi-container">
+    <!-- Header Banner & Filters -->
+    <div class="pbi-header">
+        <div class="pbi-title-box">
+            <i class="fa-solid fa-pizza-slice" style="font-size: 2rem; color: #ff9f43;"></i>
+            <div>
+                <h1 class="pbi-title">PIZZA SALES REPORT</h1>
+                <div class="pbi-subtitle">Jan/26 - Dec/26 Executive Dashboard</div>
+            </div>
+        </div>
+
+        <div class="pbi-filters-box">
+            <div class="pbi-filter-group">
+                <label class="pbi-filter-label">Pizza Category</label>
+                <select id="categoryFilter" class="pbi-select" onchange="applyPowerBiFilters()">
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="pbi-filter-group">
+                <label class="pbi-filter-label">Start Date</label>
+                <input type="date" id="startDateFilter" value="{{ start_date }}" class="pbi-date-input" onchange="applyPowerBiFilters()">
+            </div>
+
+            <div class="pbi-filter-group">
+                <label class="pbi-filter-label">End Date</label>
+                <input type="date" id="endDateFilter" value="{{ end_date }}" class="pbi-date-input" onchange="applyPowerBiFilters()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 5 KPI Cards Row -->
+    <div class="pbi-kpi-row">
+        <div class="pbi-kpi-card">
+            <div id="kpiRevenue" class="pbi-kpi-val">{{ data.formatted_revenue }}</div>
+            <div class="pbi-kpi-lbl">Total Revenue</div>
+        </div>
+        <div class="pbi-kpi-card">
+            <div id="kpiAOV" class="pbi-kpi-val">{{ data.aov }}</div>
+            <div class="pbi-kpi-lbl">Average Order Value</div>
+        </div>
+        <div class="pbi-kpi-card">
+            <div id="kpiPizzasSold" class="pbi-kpi-val">{{ data.total_pizzas_sold }}</div>
+            <div class="pbi-kpi-lbl">Total Pizzas Sold</div>
+        </div>
+        <div class="pbi-kpi-card">
+            <div id="kpiTotalOrders" class="pbi-kpi-val">{{ data.total_orders }}</div>
+            <div class="pbi-kpi-lbl">Total Number of Orders</div>
+        </div>
+        <div class="pbi-kpi-card">
+            <div id="kpiAvgPizzas" class="pbi-kpi-val">{{ data.avg_pizzas_per_order }}</div>
+            <div class="pbi-kpi-lbl">Avg Pizzas per Order</div>
+        </div>
+    </div>
+
+    <!-- Content Grid (Sidebar + Charts) -->
+    <div class="pbi-content-grid">
+        <!-- Left Highlights Sidebar -->
+        <div class="pbi-sidebar">
+            <div style="text-align: center; margin-bottom: 0.5rem;">
+                <div style="width: 70px; height: 70px; border-radius: 50%; background: #ffffff; display: flex; align-items: center; justify-content: center; margin: 0 auto; border: 2px solid #b8d4f2;">
+                    <i class="fa-solid fa-cart-flatbed-suitcases" style="font-size: 2.2rem; color: #3b82f6;"></i>
+                </div>
+            </div>
+
+            <div class="pbi-sidebar-banner">Busiest Days and Time</div>
+
+            <div class="pbi-insight-item">
+                <span class="pbi-insight-title">DAYS</span>
+                Orders are highest on weekends, Friday-Saturday evenings.
+            </div>
+
+            <div class="pbi-insight-item">
+                <span class="pbi-insight-title">MONTHLY</span>
+                Orders peaked from January to July and declined thereafter.
+            </div>
+
+            <div class="pbi-sidebar-banner" style="background: #084c9c;">Sales Performance</div>
+
+            <div class="pbi-insight-item">
+                <span class="pbi-insight-title">CATEGORY</span>
+                <span id="txtTopCategory"><strong>{{ data.top_category }}</strong></span> Category contributes to maximum sale and total orders.
+            </div>
+
+            <div class="pbi-insight-item">
+                <span class="pbi-insight-title">SIZE</span>
+                <span id="txtTopSize"><strong>{{ data.top_size }}</strong></span> size pizza contributes to maximum sales.
+            </div>
+        </div>
+
+        <!-- Right Charts Wrapper -->
+        <div class="pbi-charts-wrapper">
+            <!-- Top Charts Row (Daily Trend & Monthly Trend) -->
+            <div class="pbi-charts-row-top">
+                <div class="pbi-chart-box">
+                    <div class="pbi-chart-title">Daily Trend for Total Orders</div>
+                    <div style="height: 220px; position: relative;">
+                        <canvas id="dailyTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="pbi-chart-box">
+                    <div class="pbi-chart-title">Monthly Trend for Total Orders</div>
+                    <div style="height: 220px; position: relative;">
+                        <canvas id="monthlyTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Charts Row (% Category, % Size, Total Pizzas Sold Horizontal Bar) -->
+            <div class="pbi-charts-row-bottom">
+                <div class="pbi-chart-box">
+                    <div class="pbi-chart-title">% of Sales by pizza_category</div>
+                    <div style="height: 210px; position: relative;">
+                        <canvas id="catSalesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="pbi-chart-box">
+                    <div class="pbi-chart-title">% of Sales by pizza_size</div>
+                    <div style="height: 210px; position: relative;">
+                        <canvas id="sizeSalesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="pbi-chart-box">
+                    <div class="pbi-chart-title">Total Pizzas Sold by pizza_category</div>
+                    <div style="height: 210px; position: relative;">
+                        <canvas id="catQtyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Engine & AJAX Handler -->
+<script>
+let dailyChart, monthlyChart, catSalesChart, sizeSalesChart, catQtyChart;
+
+document.addEventListener("DOMContentLoaded", function() {
+    Chart.defaults.font.family = "'Segoe UI', sans-serif";
+    Chart.defaults.color = '#374151';
+
+    // 1. Daily Trend Bar Chart (Brown Tones)
+    const ctxDaily = document.getElementById('dailyTrendChart').getContext('2d');
+    dailyChart = new Chart(ctxDaily, {
+        type: 'bar',
+        data: {
+            labels: {{ json_daily_labels|safe }},
+            datasets: [{
+                label: 'Total Orders',
+                data: {{ json_daily_data|safe }},
+                backgroundColor: ['#c4794e', '#a85c32', '#994c25', '#8b4513', '#7a390d', '#3d1a08', '#632909'],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: '#e5e7eb' } }
+            }
+        }
+    });
+
+    // 2. Monthly Trend Line Chart (Dark Blue Line with Area Fill)
+    const ctxMonthly = document.getElementById('monthlyTrendChart').getContext('2d');
+    monthlyChart = new Chart(ctxMonthly, {
+        type: 'line',
+        data: {
+            labels: {{ json_monthly_labels|safe }},
+            datasets: [{
+                label: 'Total Orders',
+                data: {{ json_monthly_data|safe }},
+                borderColor: '#0d2b7d',
+                borderWidth: 2.5,
+                backgroundColor: 'rgba(147, 197, 253, 0.45)',
+                pointBackgroundColor: '#000000',
+                pointRadius: 4,
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: '#e5e7eb' } }
+            }
+        }
+    });
+
+    // 3. % of Sales by pizza_category Donut Chart
+    const ctxCatSales = document.getElementById('catSalesChart').getContext('2d');
+    catSalesChart = new Chart(ctxCatSales, {
+        type: 'doughnut',
+        data: {
+            labels: {{ json_cat_sales_labels|safe }},
+            datasets: [{
+                data: {{ json_cat_sales_percentages|safe }},
+                backgroundColor: ['#0066cc', '#001a66', '#800080', '#e6005c'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
+    });
+
+    // 4. % of Sales by pizza_size Donut Chart
+    const ctxSizeSales = document.getElementById('sizeSalesChart').getContext('2d');
+    sizeSalesChart = new Chart(ctxSizeSales, {
+        type: 'doughnut',
+        data: {
+            labels: {{ json_size_sales_labels|safe }},
+            datasets: [{
+                data: {{ json_size_sales_percentages|safe }},
+                backgroundColor: ['#0066cc', '#ff7300', '#800080', '#009933', '#e60000'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
+    });
+
+    // 5. Total Pizzas Sold by Category Horizontal Bar Chart
+    const ctxCatQty = document.getElementById('catQtyChart').getContext('2d');
+    catQtyChart = new Chart(ctxCatQty, {
+        type: 'bar',
+        data: {
+            labels: {{ json_cat_qty_labels|safe }},
+            datasets: [{
+                label: 'Pizzas Sold',
+                data: {{ json_cat_qty_data|safe }},
+                backgroundColor: ['#660011', '#3b3b98', '#4b4b87', '#575fcf'],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: '#e5e7eb' } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+});
+
+// Dynamic Filter Handler (Category + Date Range)
+function applyPowerBiFilters() {
+    const category = document.getElementById('categoryFilter').value;
+    const startDate = document.getElementById('startDateFilter').value;
+    const endDate = document.getElementById('endDateFilter').value;
+
+    const url = `{% url 'analytics_api' %}?category=${encodeURIComponent(category)}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}`;
+
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            // Update KPI Values
+            document.getElementById('kpiRevenue').innerText = data.formatted_revenue;
+            document.getElementById('kpiAOV').innerText = data.aov;
+            document.getElementById('kpiPizzasSold').innerText = data.total_pizzas_sold.toLocaleString();
+            document.getElementById('kpiTotalOrders').innerText = data.total_orders.toLocaleString();
+            document.getElementById('kpiAvgPizzas').innerText = data.avg_pizzas_per_order;
+
+            document.getElementById('txtTopCategory').innerHTML = `<strong>${data.top_category}</strong>`;
+            document.getElementById('txtTopSize').innerHTML = `<strong>${data.top_size}</strong>`;
+
+            // Update Daily Chart
+            dailyChart.data.labels = data.daily_labels;
+            dailyChart.data.datasets[0].data = data.daily_data;
+            dailyChart.update();
+
+            // Update Monthly Chart
+            monthlyChart.data.labels = data.monthly_labels;
+            monthlyChart.data.datasets[0].data = data.monthly_data;
+            monthlyChart.update();
+
+            // Update Category Sales % Chart
+            catSalesChart.data.labels = data.cat_sales_labels;
+            catSalesChart.data.datasets[0].data = data.cat_sales_percentages;
+            catSalesChart.update();
+
+            // Update Size Sales % Chart
+            sizeSalesChart.data.labels = data.size_sales_labels;
+            sizeSalesChart.data.datasets[0].data = data.size_sales_percentages;
+            sizeSalesChart.update();
+
+            // Update Category Quantity Chart
+            catQtyChart.data.labels = data.cat_qty_labels;
+            catQtyChart.data.datasets[0].data = data.cat_qty_data;
+            catQtyChart.update();
+        })
+        .catch(err => console.error("Filter update error:", err));
+}
+</script>
+{% endblock %}
