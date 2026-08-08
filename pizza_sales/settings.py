@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import shutil
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -57,10 +58,28 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'pizza_sales.wsgi.application'
 
+# Vercel Serverless SQLite Writable Path Configuration
+# In Vercel serverless lambda, /var/task project dir is read-only.
+# We copy seeded db.sqlite3 to /tmp/db.sqlite3 (writable) on Vercel spin-up.
+IS_VERCEL = os.environ.get('VERCEL') == '1' or os.environ.get('VERCEL_ENV') is not None
+
+if IS_VERCEL:
+    TMP_DB = Path('/tmp/db.sqlite3')
+    ORIGINAL_DB = BASE_DIR / 'db.sqlite3'
+    if ORIGINAL_DB.exists() and not TMP_DB.exists():
+        try:
+            shutil.copyfile(ORIGINAL_DB, TMP_DB)
+        except Exception as e:
+            print(f"Error copying SQLite DB to /tmp: {e}")
+
+    DB_PATH = TMP_DB if TMP_DB.exists() else ORIGINAL_DB
+else:
+    DB_PATH = BASE_DIR / 'db.sqlite3'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DB_PATH,
     }
 }
 
