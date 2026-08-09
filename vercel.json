@@ -8,6 +8,10 @@
   ],
   "routes": [
     {
+      "src": "/_vercel/speed-insights/(.*)",
+      "dest": "/_vercel/speed-insights/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "pizza_sales/wsgi.py"
     }
