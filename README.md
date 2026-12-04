@@ -8,13 +8,28 @@
   [![Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
   [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
-  **An Enterprise-Grade Pizza Restaurant E-Commerce Portal & PowerBI-Style SQL Sales Analytics Dashboard**
+  **A SQL and Python sales analytics portfolio with a Django demonstration storefront**
 
   *Designed & Developed by **Tabish Ahmad***
 
 </div>
 
 ---
+
+## Data analyst portfolio workflow
+
+- [Advanced MySQL analysis](analytics/advanced_mysql.sql): CTEs, window functions, rankings, Pareto, growth and validation.
+- [Python EDA](analytics/eda.py): missing values, invalid rows, monthly trends, product rankings and KPI exports.
+- [Metric definitions and limitations](analytics/README.md).
+
+After local setup, run:
+
+```bash
+pip install -r analytics/requirements.txt
+python analytics/eda.py --db db.sqlite3 --output analysis_output
+```
+
+The dashboard measures gross catalog sales for valid completed order lines, not net receipts or profit. The dataset is a demo; example KPI values are illustrative, not verified results. Vercel temporary SQLite is not durable.
 
 ## 📌 Table of Contents
 - [✨ Key Features](#-key-features)
@@ -47,7 +62,7 @@
 
 ## 📊 PowerBI Sales Analytics Dashboard
 
-The **Admin Analytics Dashboard** (`/dashboard/analytics/`) replicates an **executive PowerBI Pizza Sales Report**, featuring real-time aggregated metrics and interactive charts powered by raw SQL queries:
+The **Admin Analytics Dashboard** (`/dashboard/analytics/`) provides a **Power BI-inspired Chart.js report**, featuring real-time aggregated metrics and interactive charts powered by raw SQL queries:
 
 ### 📈 Executive KPI Metrics Row
 1. **Total Revenue** (e.g. `$817.86K`) ➔ `SUM(p.price * od.quantity)`
@@ -67,7 +82,7 @@ The **Admin Analytics Dashboard** (`/dashboard/analytics/`) replicates an **exec
 
 ## 🗄️ Database Architecture & Schema
 
-The project includes the standalone database script **[`pizza_sales.sql`](file:///c:/Users/Asus/Desktop/PIZZ_RESTURENT_DATA_ANALYSIS/pizza_sales.sql)** containing DDL schema definitions, constraints, and business analysis queries across 10 tables:
+The project includes the standalone database script **[`pizza_sales.sql`](pizza_sales.sql)** containing DDL schema definitions, constraints, and business analysis queries across 10 tables:
 
 ```
                   ┌───────────────┐
@@ -158,8 +173,8 @@ Pizza-Sales-System/
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/YOUR_USERNAME/pizza-sales-system.git
-cd pizza-sales-system
+git clone https://github.com/tabishahmad17/Pizza-Sales-Analytics-System.git
+cd Pizza-Sales-Analytics-System
 pip install -r requirements.txt
 ```
 
@@ -174,7 +189,7 @@ Populate the database with pizza varieties, historical sales records, customer r
 ```bash
 python manage.py seed_pizza_data
 ```
-*(Creates Superuser: Username `admin`, Password `admin123`)*
+**Local demo only:** the seed command creates a demo administrator. Do not expose this account publicly.
 
 ### 4. Start Development Server
 ```bash

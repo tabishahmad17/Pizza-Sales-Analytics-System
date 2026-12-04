@@ -1,3 +1,4 @@
+from django.contrib.admin.views.decorators import staff_member_required
 import json
 import csv
 from django.shortcuts import render
@@ -16,7 +17,7 @@ def dictfetchall(cursor):
 
 def compute_powerbi_dashboard(category_filter='All', start_date=None, end_date=None):
     """Core calculation engine matching PowerBI Pizza Sales Report visual specifications"""
-    where_clauses = ["1=1"]
+    where_clauses = ["o.status = 'Completed'", "od.quantity > 0", "p.price >= 0"]
     params = []
 
     if category_filter and category_filter != 'All':
@@ -87,7 +88,7 @@ def compute_powerbi_dashboard(category_filter='All', start_date=None, end_date=N
         # 3. Monthly Trend for Total Orders (JAN to DEC)
         # Note: Escaped %%m for Django DB backend raw SQL parameter formatting
         sql_monthly = f"""
-            SELECT CAST(strftime('%%m', o.order_date) AS INTEGER) AS month_num, COUNT(DISTINCT o.order_id) AS total_orders
+            SELECT strftime('%%Y-%%m', o.order_date) AS month_num, COUNT(DISTINCT o.order_id) AS total_orders
             FROM order_details od
             JOIN orders o ON od.order_id = o.order_id
             JOIN pizzas p ON od.pizza_id = p.pizza_id
@@ -99,12 +100,7 @@ def compute_powerbi_dashboard(category_filter='All', start_date=None, end_date=N
         cursor.execute(sql_monthly, params)
         monthly_rows = cursor.fetchall()
 
-        month_map = {1: 'JAN', 2: 'FEB', 3: 'MAR', 4: 'APR', 5: 'MAY', 6: 'JUN',
-                     7: 'JUL', 8: 'AUG', 9: 'SEP', 10: 'OCT', 11: 'NOV', 12: 'DEC'}
-        monthly_counts = {mcode: 0 for mcode in ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']}
-        for mnum, count in monthly_rows:
-            mcode = month_map.get(mnum, 'JAN')
-            monthly_counts[mcode] = count
+        monthly_counts = dict(monthly_rows)
 
         # 4. % of Sales by pizza_category
         sql_cat_sales = f"""
@@ -169,8 +165,8 @@ def compute_powerbi_dashboard(category_filter='All', start_date=None, end_date=N
         cat_qty_labels = [row[0] for row in cat_qty_rows]
         cat_qty_data = [int(row[1] or 0) for row in cat_qty_rows]
 
-    top_category = cat_labels[0] if cat_labels else 'Classic'
-    top_size = size_labels[0] if size_labels else 'Large'
+    top_category = cat_labels[0] if cat_labels else 'No sales'
+    top_size = size_labels[0] if size_labels else 'No sales'
 
     return {
         'total_revenue': total_revenue,
@@ -202,6 +198,7 @@ def compute_powerbi_dashboard(category_filter='All', start_date=None, end_date=N
     }
 
 
+@staff_member_required
 def dashboard_overview(request):
     """Overview dashboard page"""
     data = compute_powerbi_dashboard()
@@ -221,8 +218,8 @@ def dashboard_overview(request):
 def analytics_view(request):
     """PowerBI Pizza Sales Report Dashboard View"""
     category_filter = request.GET.get('category', 'All')
-    start_date = request.GET.get('start_date', '2026-01-01')
-    end_date = request.GET.get('end_date', '2026-12-31')
+    start_date = request.GET.get('start_date', '')
+    end_date = request.GET.get('end_date', '')
 
     data = compute_powerbi_dashboard(
         category_filter=category_filter,
@@ -259,8 +256,8 @@ def analytics_view(request):
 def analytics_api(request):
     """AJAX endpoint for instant dashboard filter refreshes"""
     category_filter = request.GET.get('category', 'All')
-    start_date = request.GET.get('start_date', '2026-01-01')
-    end_date = request.GET.get('end_date', '2026-12-31')
+    start_date = request.GET.get('start_date', '')
+    end_date = request.GET.get('end_date', '')
 
     data = compute_powerbi_dashboard(
         category_filter=category_filter,
@@ -298,7 +295,9 @@ def reports_view(request):
             query += " WHERE pt.pizza_category = %s"
             params.append(category_filter)
 
-        query += " ORDER BY o.order_date DESC, o.order_time DESC LIMIT 100"
+        query += " ORDER BY o.order_date DESC, o.order_time DESC, od.order_details_id DESC"
+        if export_csv != 'true':
+            query += " LIMIT 100"
         cursor.execute(query, params)
         report_data = dictfetchall(cursor)
 
@@ -319,6 +318,7 @@ def reports_view(request):
     })
 
 
+@staff_member_required
 def customers_view(request):
     """Customer analytics and ordering history"""
     orders_with_customers = Order.objects.filter(customer_name__isnull=False).order_by('-order_date')[:50]
