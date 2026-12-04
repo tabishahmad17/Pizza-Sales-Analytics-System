@@ -1,3 +1,4 @@
+from django.contrib.admin.views.decorators import staff_member_required
 import json
 import csv
 from django.shortcuts import render
@@ -197,6 +198,7 @@ def compute_powerbi_dashboard(category_filter='All', start_date=None, end_date=N
     }
 
 
+@staff_member_required
 def dashboard_overview(request):
     """Overview dashboard page"""
     data = compute_powerbi_dashboard()
@@ -316,6 +318,7 @@ def reports_view(request):
     })
 
 
+@staff_member_required
 def customers_view(request):
     """Customer analytics and ordering history"""
     orders_with_customers = Order.objects.filter(customer_name__isnull=False).order_by('-order_date')[:50]
