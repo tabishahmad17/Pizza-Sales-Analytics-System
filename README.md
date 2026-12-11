@@ -8,7 +8,7 @@
   [![Vercel](https://img.shields.io/badge/Vercel-Deployed-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
   [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
-  **An Enterprise-Grade Pizza Restaurant E-Commerce Portal & PowerBI-Style SQL Sales Analytics Dashboard**
+  **Pizza Restaurant E-Commerce Portal & Power BI-Style SQL Sales Analytics Dashboard**
 
   *Designed & Developed by **Tabish Ahmad***
 
@@ -67,7 +67,7 @@ The **Admin Analytics Dashboard** (`/dashboard/analytics/`) replicates an **exec
 
 ## 🗄️ Database Architecture & Schema
 
-The project includes the standalone database script **[`pizza_sales.sql`](file:///c:/Users/Asus/Desktop/PIZZ_RESTURENT_DATA_ANALYSIS/pizza_sales.sql)** containing DDL schema definitions, constraints, and business analysis queries across 10 tables:
+The project includes the standalone database script **[`pizza_sales.sql`](./pizza_sales.sql)** containing DDL schema definitions, constraints, and business analysis queries across 10 tables:
 
 ```
                   ┌───────────────┐
